@@ -112,7 +112,7 @@ function formulario(f = {}) {
     <h3>Informações do player</h3>${campos(PLAYER)}
     <h3>Informações do personagem</h3>${campos(PERSONAGEM)}
     <h3>Skin do personagem</h3>
-    <label>Arquivo PNG (64x64 ou 64x32)<input type="file" accept="image/png"></label>
+    <label>Arquivo PNG (até 256x256)<input type="file" accept="image/png"></label>
     <canvas class="palco"></canvas>
     <p class="erro" role="alert"></p>
     <button id="salvar">Salvar ficha</button> <button type="button" id="cancelar">Cancelar</button></form>`);
@@ -124,13 +124,13 @@ function formulario(f = {}) {
   $('[type=file]').onchange = e => {
     const arquivo = e.target.files[0];
     if (!arquivo) return;
-    const recusar = () => { e.target.value = ''; erro('Escolha uma skin PNG de 64x64 ou 64x32 (até 100 KB).'); };
-    if (arquivo.type !== 'image/png' || arquivo.size > 100000) return recusar();
+    const recusar = () => { e.target.value = ''; erro('Escolha uma skin PNG de até 256x256 (máximo 300 KB).'); };
+    if (arquivo.type !== 'image/png' || arquivo.size > 300000) return recusar();
     const leitor = new FileReader();
     leitor.onload = () => {
       const img = new Image();
       img.onload = () => {
-        if (img.width !== 64 || (img.height !== 64 && img.height !== 32)) return recusar();
+        if (![64, 128, 256].includes(img.width) || (img.height !== img.width && img.height !== img.width / 2)) return recusar();
         skin = leitor.result;
         visor.loadSkin(skin);
         erro('');
