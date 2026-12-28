@@ -35,5 +35,6 @@ dialog button{margin-top:18px;border-color:#fff}
 #load{position:fixed;inset:0;z-index:10;background:#000;display:grid;place-content:center;gap:24px;text-align:center;transition:opacity .5s,visibility .5s}
 #load p{animation:pisca 1s steps(2) infinite}
 #load.fim{opacity:0;visibility:hidden}
+footer{text-align:center;padding:20px 0 4px}footer a{color:inherit}footer a:hover{color:var(--sangue)}
 @keyframes pisca{50%{opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
