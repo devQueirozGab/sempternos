@@ -1,3 +1,4 @@
+const STEVE = 'https://minotar.net/skin/MHF_Steve';
 let db;
 const app = document.getElementById('app');
 const $ = s => app.querySelector(s);
@@ -16,7 +17,7 @@ function tela(html) {
 }
 
 function mostrarSkin(skin) {
-  visor = new skinview3d.SkinViewer({ canvas: $('.palco'), width: 300, height: 400, skin });
+  visor = new skinview3d.SkinViewer({ canvas: $('.palco'), width: 300, height: 400, skin: skin || STEVE });
   visor.animation = new skinview3d.IdleAnimation();
   visor.autoRotate = true;
 }
@@ -77,7 +78,7 @@ async function listaAdmin(fichas) {
   if (!fichas.length) return $('.grade').textContent = 'Nenhuma ficha ainda. Elas aparecem aqui quando os players criarem.';
   const foto = new skinview3d.SkinViewer({ width: 240, height: 320, preserveDrawingBuffer: true, renderPaused: true });
   for (const f of fichas) {
-    await foto.loadSkin(f.skin);
+    await Promise.resolve(foto.loadSkin(f.skin || STEVE)).catch(() => foto.loadSkin(null));
     foto.render();
     const card = document.createElement('button');
     card.className = 'card';
@@ -112,11 +113,11 @@ function formulario(f = {}) {
     <h3>Informações do player</h3>${campos(PLAYER)}
     <h3>Informações do personagem</h3>${campos(PERSONAGEM)}
     <h3>Skin do personagem</h3>
-    <label>Arquivo PNG (até 256x256)<input type="file" accept="image/png"></label>
+    <label>Arquivo PNG (até 256x256, máximo 300 KB). Opcional: sem arquivo, usa o Steve.<input type="file" accept="image/png"></label>
     <canvas class="palco"></canvas>
     <p class="erro" role="alert"></p>
     <button id="salvar">Salvar ficha</button> <button type="button" id="cancelar">Cancelar</button></form>`);
-  mostrarSkin(skin || null);
+  mostrarSkin(skin);
   $('#ajuda').onclick = () => document.getElementById('modal').showModal();
   $('#cancelar').onclick = inicio;
   const erro = t => $('.erro').textContent = t;
@@ -143,8 +144,7 @@ function formulario(f = {}) {
 
   $('form').onsubmit = async e => {
     e.preventDefault();
-    if (!skin) return erro('Envie a skin do personagem antes de salvar.');
-    const dados = { skin };
+    const dados = { skin: skin || null };
     for (const [k, , t] of [...PLAYER, ...PERSONAGEM]) {
       const v = e.target.elements[k].value.trim();
       if (!v) return erro('Preencha todos os campos.');
